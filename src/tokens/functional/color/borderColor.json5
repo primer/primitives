@@ -625,6 +625,10 @@
               $value: '{base.color.orange.5}',
               alpha: 1,
             },
+            'light-protanopia-deuteranopia-high-contrast': {
+              $value: '{base.color.orange.3}',
+              alpha: 1,
+            },
             'dark-tritanopia': '{base.color.red.4}',
             'dark-tritanopia-high-contrast': {
               $value: '{base.color.red.4}',
@@ -658,6 +662,7 @@
           },
           'org.primer.overrides': {
             'dark-tritanopia': '{base.color.red.5}',
+            'dark-tritanopia-high-contrast': '{base.color.red.5}',
             'light-tritanopia': '{base.color.red.5}',
             'light-tritanopia-high-contrast': '{base.color.red.5}',
             'dark-dimmed-high-contrast': '{base.color.orange.2}',
