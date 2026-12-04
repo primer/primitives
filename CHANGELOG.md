@@ -1,5 +1,13 @@
 # @primer/primitives
 
+## 11.10.1
+
+### Patch Changes
+
+- [#1428](https://github.com/primer/primitives/pull/1428) [`9043a28`](https://github.com/primer/primitives/commit/9043a280ec86b7beb58baba9e8e055ed50a6f37c) Thanks [@kinaj](https://github.com/kinaj)! - Correct missing semantic color overrides across high-contrast colorblind and tritanopia themes, and restore the visible muted danger border in regular light colorblind.
+
+- [#1427](https://github.com/primer/primitives/pull/1427) [`639ba55`](https://github.com/primer/primitives/commit/639ba5520be88a8ab682a21d7e2460b1cfb9fb57) Thanks [@tay1orjones](https://github.com/tay1orjones)! - Increase the dark dimmed focus outline contrast to at least 3:1 on the default, muted, and inset backgrounds.
+
 ## 11.10.0
 
 ### Minor Changes
