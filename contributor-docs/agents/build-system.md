@@ -21,6 +21,20 @@ npm run format            # Auto-fix formatting
 npm run check:contrast    # Check color contrast ratios
 ```
 
+## Running contrast checks
+
+Build the tokens first. The checker reads the generated theme values, not the token source files.
+
+```bash
+npm run build:tokens
+npm run check:contrast -- --themes=dark_dimmed  # Only the configured dark dimmed pairs
+npm run check:contrast                         # All configured themes and pairs
+```
+
+Each run writes `color-contrast-check.json`. Check that the report includes the expected theme and pairs, and that each theme has `failingContrast: 0`. The checker can exit zero even when a pair fails.
+
+In CI, [`hasChanged.yml`](../../.github/workflows/hasChanged.yml) includes both `scripts/colorContrast.config.ts` and `scripts/colorContrast.ts` in its `tokens` filter. Keep those paths in sync if either file moves. [`a11y-contrast.yml`](../../.github/workflows/a11y-contrast.yml) sums `failingContrast` across the report. Its failure job exits with status 1 when the total is greater than zero.
+
 ## Build Architecture
 
 This repo uses [Style Dictionary](https://styledictionary.com/) with custom extensions:
