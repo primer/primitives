@@ -59,7 +59,8 @@ jobs:
         filters: |
           tokens:
             - 'src/tokens/**'
-            - 'scripts/color-contrast.config.ts'
+            - 'scripts/colorContrast.config.ts'
+            - 'scripts/colorContrast.ts'
           src:
             - 'src/**/**.ts'
             - 'src/**/**.json'
