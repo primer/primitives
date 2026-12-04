@@ -556,6 +556,10 @@
               $value: '{base.color.red.4}',
               alpha: 0.1,
             },
+            'dark-tritanopia-high-contrast': {
+              $value: '{base.color.red.4}',
+              alpha: 0.1,
+            },
           },
           'org.primer.llm': {
             usage: ['high-priority-warning', 'urgent-message', 'escalation'],
@@ -617,6 +621,10 @@
               $value: '{base.color.orange.4}',
               alpha: 0.1,
             },
+            'dark-protanopia-deuteranopia-high-contrast': {
+              $value: '{base.color.orange.4}',
+              alpha: 0.1,
+            },
           },
           'org.primer.llm': {
             usage: ['error-message', 'destructive-action', 'validation-error'],
@@ -671,6 +679,10 @@
             'light-tritanopia': '{bgColor.neutral.muted}',
             'light-tritanopia-high-contrast': '{bgColor.neutral.muted}',
             'dark-tritanopia': {
+              $value: '{bgColor.neutral.muted}',
+              alpha: 0.1,
+            },
+            'dark-tritanopia-high-contrast': {
               $value: '{bgColor.neutral.muted}',
               alpha: 0.1,
             },
