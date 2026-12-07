@@ -228,6 +228,7 @@ const allThemeNames: ThemeName[] = [
   'dark_tritanopia',
   'light_tritanopia_high_contrast',
   'dark_tritanopia_high_contrast',
+  'dark_dimmed',
   'dark_dimmed_high_contrast',
 ]
 

@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5]
+        shard: [1, 2, 3]
 
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +39,7 @@ jobs:
         run: npm ci && npm run storybook:install
 
       - name: Build tokens
-        run: npm run build
+        run: npm run build:tokens
 
       - name: Build storybook
         working-directory: docs/storybook

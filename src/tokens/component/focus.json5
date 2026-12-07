@@ -25,6 +25,10 @@
           group: 'component (internal)',
           scopes: ['borderColor', 'effectColor'],
         },
+        'org.primer.overrides': {
+          // Use a custom focus color to meet 3:1 contrast on dark dimmed backgrounds.
+          'dark-dimmed': '#478be6',
+        },
         'org.primer.llm': {
           usage: ['focus-ring', 'keyboard-navigation', 'accessibility-indicator'],
           rules: 'Use for focus outlines on interactive elements like buttons, links, and form controls. MUST be visible for keyboard navigation accessibility. Do NOT use for decorative borders or non-interactive elements.',

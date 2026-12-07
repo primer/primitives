@@ -59,6 +59,14 @@ Override values for specific themes in `org.primer.overrides`:
 }
 ```
 
+## Color changes and contrast checks
+
+Choose a reference by its role, not by its current color. Prefer a `borderColor` token for a border or focus outline. Don't use a `fgColor` token just because its value matches.
+
+If the usual reference fails contrast in one theme, keep the exception on the canonical token. For example, `focus.outline-color` normally uses `{borderColor.accent.emphasis}`. Its `dark-dimmed` override uses `#478be6` to meet 3:1 without changing other accent borders. Document the reason beside a literal override. Keep deprecated names as aliases of the canonical token. Components should use the token, not copy its hex value.
+
+Add required color pairs to [`scripts/colorContrast.config.ts`](../../scripts/colorContrast.config.ts), not to a separate integration test. Make sure `allThemeNames` in [`scripts/colorContrast.ts`](../../scripts/colorContrast.ts) includes the theme. Regular `dark_dimmed` checks both focus outline names against the default, muted, and inset backgrounds. Passing those six checks establishes 3:1 for the focus outline, not for the whole theme. See [Running contrast checks](build-system.md#running-contrast-checks).
+
 ## LLM Metadata
 
 Add `org.primer.llm` to include tokens in `DESIGN_TOKENS_SPEC.md`:
@@ -75,6 +83,68 @@ Add `org.primer.llm` to include tokens in `DESIGN_TOKENS_SPEC.md`:
 - **usage**: List 1-3 concrete use cases
 - **rules**: Include MUST/SHOULD/Do NOT guidance when applicable
 - Only add to tokens that benefit from explicit documentation
+
+## Deprecating and Renaming Tokens
+
+When renaming a token, keep the old name as a deprecated alias:
+
+```json5
+{
+  // New canonical token
+  ansi: {
+    red: {
+      $value: '{base.color.red.5}',
+      $type: 'color',
+      $description: 'ANSI red for errors and alerts in terminal output',
+      $extensions: {
+        /* figma, overrides, etc. */
+      },
+    },
+  },
+  // Deprecated alias pointing to new token
+  color: {
+    ansi: {
+      red: {
+        $value: '{ansi.red}',
+        $type: 'color',
+        $deprecated: '{ansi.red}',
+        $description: 'Deprecated. Use ansi.red instead.',
+        $extensions: {
+          'org.primer.figma': {
+            /* keep for Figma backward compat */
+          },
+        },
+      },
+    },
+  },
+}
+```
+
+Key rules for deprecated aliases:
+
+- `$value` references the new canonical token
+- `$deprecated` contains the new token path (same as `$value`)
+- `$description` says "Deprecated. Use {new.path} instead."
+- Keep `org.primer.figma` on aliases for Figma backward compatibility
+- Do NOT add `org.primer.overrides` on aliases (overrides live on canonical tokens only)
+- Do NOT add `org.primer.llm` on aliases
+
+## Naming Conventions
+
+Functional color token groups use domain-specific prefixes:
+
+| Group                   | CSS pattern               | Example                         |
+| ----------------------- | ------------------------- | ------------------------------- |
+| `bgColor.*`             | `--bgColor-*`             | `--bgColor-accent-emphasis`     |
+| `fgColor.*`             | `--fgColor-*`             | `--fgColor-danger`              |
+| `borderColor.*`         | `--borderColor-*`         | `--borderColor-default`         |
+| `ansi.*`                | `--ansi-*`                | `--ansi-red`                    |
+| `prettylights.syntax.*` | `--prettylights-syntax-*` | `--prettylights-syntax-keyword` |
+
+**Deprecated prefixes** (still emitted as `var()` aliases):
+
+- `--color-ansi-*` → use `--ansi-*` instead
+- `--color-prettylights-syntax-*` → use `--prettylights-syntax-*` instead
 
 ## Adding a New Token
 
@@ -93,11 +163,11 @@ Add `org.primer.llm` to include tokens in `DESIGN_TOKENS_SPEC.md`:
 
 ## Removing or Renaming Tokens
 
-When you remove or rename tokens in `src/tokens/`, you **must** document them in `src/tokens/removed/removed.json`.
+When you remove or rename tokens in `src/tokens/`, you **must** document them in `src/tokens/removed.json`.
 
 ### File format
 
-`src/tokens/removed/removed.json` is a flat JSON object. Each key is the source token path (dot-separated, matching the nested key structure in the JSON5 source files). The value is either:
+`src/tokens/removed.json` is a flat JSON object. Each key is the source token path (dot-separated, matching the nested key structure in the JSON5 source files). The value is either:
 
 - `null` — token was fully deleted with no replacement
 - `"new.token.path"` — token was renamed/replaced (points to the new name)
@@ -125,7 +195,6 @@ has the path `fgColor.muted`. The file name/location does not matter — only th
 
 ### Rules
 
-1. Create `src/tokens/removed/removed.json` if it doesn't exist
-2. If it already exists, merge your entries into it (don't overwrite existing entries)
-3. Every token path you delete or rename must have an entry
-4. Use `null` for deletions, use the new token path string for renames
+1. Add your entries to `src/tokens/removed.json` (don't overwrite existing entries)
+2. Every token path you delete or rename must have an entry
+3. Use `null` for deletions, use the new token path string for renames
