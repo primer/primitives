@@ -19,7 +19,16 @@ npm run build:llm       # LLM guidelines (DESIGN_TOKENS_SPEC.md)
 npm run lint:fix          # Auto-fix linting issues
 npm run format            # Auto-fix formatting
 npm run check:contrast    # Check color contrast ratios
+npm run test:exports      # Test the packed package like a consumer (run after npm run build)
 ```
+
+## Testing package exports
+
+The `exports` field in `package.json` controls which files consumers can import. `npm run test:exports` packs the current build and installs it in temporary projects. Then it checks that every published file in `dist/` and `src/tokens/` resolves, and that `PrimerStyleDictionary` builds tokens with its optional peer dependencies installed.
+
+Run it after you change `exports`, `files`, `peerDependencies`, or the output paths in `dist/`. To test a published version, run `npm run test:exports -- --package @primer/primitives@next`.
+
+If `PrimerStyleDictionary` imports a new package at runtime, add the package to `peerDependencies` and `peerDependenciesMeta` (as optional) and to `devDependencies`.
 
 ## Running contrast checks
 
