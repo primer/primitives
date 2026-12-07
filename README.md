@@ -59,6 +59,43 @@ All available imports:
 >
 > **Note:** Spacing tokens provide a unified semantic scale for `gap`, `padding`, and `margin`. Import `functional/spacing/space.css` to use `--space-*` tokens in your components.
 
+### Import paths
+
+The `exports` field in `package.json` defines the paths you can import:
+
+- `@primer/primitives/dist/*` for the built CSS, JSON, SCSS, Figma, and fallback files
+- `@primer/primitives/src/tokens/*` for the source token files
+- `@primer/primitives` for `PrimerStyleDictionary`
+- `@primer/primitives/package.json`, `@primer/primitives/DESIGN_TOKENS_GUIDE.md`, and `@primer/primitives/DESIGN_TOKENS_SPEC.md`
+
+Use the full file name, including the extension. Other files in the package cannot be imported.
+
+### Building tokens with `PrimerStyleDictionary`
+
+`PrimerStyleDictionary` is the [style dictionary](https://styledictionary.com) instance that builds these tokens, with the Primer transforms and formats added. It needs packages that are optional peer dependencies. Install them if you use it:
+
+```sh
+npm install --save-dev style-dictionary@^5 prettier@^3 color2k colorjs.io
+```
+
+```js
+import {PrimerStyleDictionary} from '@primer/primitives'
+
+const dictionary = await PrimerStyleDictionary.extend({
+  source: ['tokens/**/*.json5'],
+  platforms: {
+    css: {
+      transforms: ['name/pathToKebabCase', 'color/hex', 'dimension/rem'],
+      buildPath: 'build/',
+      files: [{destination: 'tokens.css', format: 'css/advanced'}],
+    },
+  },
+})
+await dictionary.buildAllPlatforms()
+```
+
+You do not need these packages if you only import the CSS or JSON files.
+
 ## Design token data
 
 Design token data is stored in the [src/tokens](./src/tokens/) directory. These tokens are compiled with [style dictionary](https://styledictionary.com) in [scripts/buildTokens.ts](./scripts/buildTokens.ts).

@@ -3,6 +3,19 @@
   "version": "11.10.1",
   "description": "Typography, spacing, and color primitives for Primer design system",
   "type": "module",
+  "main": "./dist/build/primerStyleDictionary.js",
+  "types": "./dist/build/primerStyleDictionary.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/build/primerStyleDictionary.d.ts",
+      "default": "./dist/build/primerStyleDictionary.js"
+    },
+    "./package.json": "./package.json",
+    "./dist/*": "./dist/*",
+    "./src/tokens/*": "./src/tokens/*",
+    "./DESIGN_TOKENS_GUIDE.md": "./DESIGN_TOKENS_GUIDE.md",
+    "./DESIGN_TOKENS_SPEC.md": "./DESIGN_TOKENS_SPEC.md"
+  },
   "workspaces": [
     ".",
     "docs/storybook"
@@ -47,6 +60,7 @@
     "test": "npm run test:unit && npm run test:integration",
     "test:unit": "vitest run --coverage",
     "test:integration": "vitest run -r integration",
+    "test:exports": "tsx scripts/testPackageExports.ts",
     "prebuild": "rm -rf dist",
     "prepack": "npm run build",
     "release": "changeset publish",
@@ -54,6 +68,26 @@
     "storybook:install": "cd docs/storybook && npm ci --no-audit --no-fund"
   },
   "prettier": "@github/prettier-config",
+  "peerDependencies": {
+    "color2k": "^2.0.3",
+    "colorjs.io": "^0.5.0 || ^0.6.0",
+    "prettier": "^3.3.3",
+    "style-dictionary": "^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "color2k": {
+      "optional": true
+    },
+    "colorjs.io": {
+      "optional": true
+    },
+    "prettier": {
+      "optional": true
+    },
+    "style-dictionary": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@actions/core": "^1.11.1",
     "@actions/glob": "^0.5.0",
