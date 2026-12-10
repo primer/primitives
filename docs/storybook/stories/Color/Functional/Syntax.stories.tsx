@@ -291,6 +291,21 @@ export const ANSI = () => {
           <span style={{color: 'var(--color-ansi-blue)'}}>~/project</span>
           <span style={{color: 'var(--color-ansi-white)'}}>$ </span>
         </div>
+        <table
+          aria-label="ANSI color table"
+          style={{marginTop: 24, borderSpacing: '16px 0', color: 'var(--fgColor-default)', whiteSpace: 'nowrap'}}
+        >
+          <tbody>
+            {['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white'].map((color, index) => (
+              <tr key={color}>
+                <td style={{color: `var(--color-ansi-${color})`}}>{color}</td>
+                <td>{`(\\e[${30 + index}m)`}</td>
+                <td style={{color: `var(--color-ansi-${color}-bright)`}}>{`bright ${color}`}</td>
+                <td>{`(\\e[${90 + index}m)`}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       <div style={{display: 'flex', flexDirection: 'column', gap: 16}}>
