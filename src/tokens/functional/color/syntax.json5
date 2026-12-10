@@ -9,41 +9,64 @@
           'console-text',
           'shell-prompt',
         ],
-        rules: 'Use exclusively for terminal/CLI contexts. Do NOT use for general UI—use semantic colors (fgColor, bgColor) instead. These colors follow ANSI naming conventions (black, red, green, yellow, blue, magenta, cyan, white) with bright variants.',
+        rules: 'Use exclusively for terminal/CLI contexts. Do NOT use for general UI—use semantic colors (fgColor, bgColor) instead. These colors follow ANSI naming conventions (black, red, green, yellow, blue, magenta, cyan, white) with bright variants. Neutral text colors increase in lightness from black to blackBright to white to whiteBright, while remaining readable on bgColor.default; their names are relative, not literal black and white.',
       },
     },
     black: {
       $value: '{base.color.neutral.13}',
       $type: 'color',
-      $description: 'ANSI black for terminal text and backgrounds',
+      $description: 'ANSI black: darkest neutral terminal text, adjusted for contrast on the default background',
       $extensions: {
         'org.primer.figma': {
           collection: 'mode',
           group: 'syntax',
         },
         'org.primer.overrides': {
-          dark: '{base.color.neutral.6}',
+          dark: '{base.color.neutral.9}',
+          'dark-dimmed-high-contrast': '{base.color.neutral.10}',
         },
       },
     },
     blackBright: {
       $value: '{base.color.neutral.11}',
       $type: 'color',
-      $description: 'ANSI bright black (dark gray) for dimmed terminal text',
+      $description: 'ANSI bright black: dark gray terminal text, lighter than ANSI black',
       $extensions: {
         'org.primer.figma': {
           collection: 'mode',
           group: 'syntax',
         },
         'org.primer.overrides': {
-          dark: '{base.color.neutral.8}',
+          dark: '{base.color.neutral.10}',
+          'dark-dimmed-high-contrast': '{base.color.neutral.11}',
+          'light-high-contrast': '{base.color.neutral.12}',
+          'light-tritanopia-high-contrast': '{base.color.neutral.12}',
+          'light-protanopia-deuteranopia-high-contrast': '{base.color.neutral.12}',
         },
       },
     },
     white: {
+      $value: '{base.color.neutral.10}',
+      $type: 'color',
+      $description: 'ANSI white: light gray terminal text, lighter than ANSI bright black',
+      $extensions: {
+        'org.primer.figma': {
+          collection: 'mode',
+          group: 'syntax',
+        },
+        'org.primer.overrides': {
+          dark: '{base.color.neutral.11}',
+          'dark-dimmed-high-contrast': '{base.color.neutral.12}',
+          'light-high-contrast': '{base.color.neutral.11}',
+          'light-tritanopia-high-contrast': '{base.color.neutral.11}',
+          'light-protanopia-deuteranopia-high-contrast': '{base.color.neutral.11}',
+        },
+      },
+    },
+    whiteBright: {
       $value: '{base.color.neutral.9}',
       $type: 'color',
-      $description: 'ANSI white for terminal text',
+      $description: 'ANSI bright white: lightest neutral terminal text, adjusted for contrast on the default background',
       $extensions: {
         'org.primer.figma': {
           collection: 'mode',
@@ -51,34 +74,22 @@
         },
         'org.primer.overrides': {
           dark: '{base.color.neutral.12}',
-        },
-      },
-    },
-    whiteBright: {
-      $value: '{base.color.neutral.8}',
-      $type: 'color',
-      $description: 'ANSI bright white for emphasized terminal text',
-      $extensions: {
-        'org.primer.figma': {
-          collection: 'mode',
-          group: 'syntax',
-        },
-        'org.primer.overrides': {
-          dark: '{base.color.neutral.13}',
+          // Dimmed base white is darker than neutral.12; keep this brightest while preserving 7:1 for all four steps.
+          'dark-dimmed-high-contrast': '#ffffff',
+          'light-high-contrast': '{base.color.neutral.10}',
+          'light-tritanopia-high-contrast': '{base.color.neutral.10}',
+          'light-protanopia-deuteranopia-high-contrast': '{base.color.neutral.10}',
         },
       },
     },
     gray: {
-      $value: '{base.color.neutral.9}',
+      $value: '{fgColor.muted}',
       $type: 'color',
       $description: 'ANSI gray for secondary terminal text',
       $extensions: {
         'org.primer.figma': {
           collection: 'mode',
           group: 'syntax',
-        },
-        'org.primer.overrides': {
-          dark: '{base.color.neutral.8}',
         },
       },
     },
