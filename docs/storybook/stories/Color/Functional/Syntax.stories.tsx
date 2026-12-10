@@ -299,7 +299,7 @@ export const ANSI = () => {
             {['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white'].map((color, index) => (
               <tr key={color}>
                 <td style={{color: `var(--color-ansi-${color})`}}>{color}</td>
-                <td>{`(\\e[${30 + index}m)`}</td>
+                <td style={{paddingInlineEnd: '24px'}}>{`(\\e[${30 + index}m)`}</td>
                 <td style={{color: `var(--color-ansi-${color}-bright)`}}>{`bright ${color}`}</td>
                 <td>{`(\\e[${90 + index}m)`}</td>
               </tr>
