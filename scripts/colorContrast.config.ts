@@ -29,8 +29,17 @@ const contrastRatios = {
   },
 }
 
+const ansiRequirements: ContrastRequirementBlueprint[] = [
+  ['contrast.text', 'ansi-black', 'bgColor-default'],
+  ['contrast.text', 'ansi-blackBright', 'bgColor-default'],
+  ['contrast.text', 'ansi-white', 'bgColor-default'],
+  ['contrast.text', 'ansi-whiteBright', 'bgColor-default'],
+  ['contrast.text', 'ansi-gray', 'bgColor-default'],
+]
+
 // basically for all non high contrast modes
 const baseRequirements: ContrastRequirementBlueprint[] = [
+  ...ansiRequirements,
   // neutral text colors
   ['contrast.text', 'fgColor-default', 'bgColor-default'],
   ['contrast.text', 'fgColor-muted', 'bgColor-default'],
@@ -290,6 +299,7 @@ export const contrastRequirements: ContrastRequirements = {
   // default dark mode
   dark: defaultContrast,
   dark_dimmed: setContrastRatios('default', [
+    ...ansiRequirements,
     ['contrast.border', 'focus-outline-color', 'bgColor-default'],
     ['contrast.border', 'focus-outline-color', 'bgColor-muted'],
     ['contrast.border', 'focus-outline-color', 'bgColor-inset'],
