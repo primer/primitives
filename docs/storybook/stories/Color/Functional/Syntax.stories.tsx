@@ -324,6 +324,8 @@ export const ANSI = () => {
             {name: 'Blue Bright', var: '--color-ansi-blue-bright'},
             {name: 'Magenta', var: '--color-ansi-magenta'},
             {name: 'Magenta Bright', var: '--color-ansi-magenta-bright'},
+            {name: 'Cyan', var: '--color-ansi-cyan'},
+            {name: 'Cyan Bright', var: '--color-ansi-cyan-bright'},
             {name: 'Gray', var: '--color-ansi-gray'},
             {name: 'White', var: '--color-ansi-white'},
             {name: 'White Bright', var: '--color-ansi-white-bright'},
