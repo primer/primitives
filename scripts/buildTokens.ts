@@ -1,6 +1,5 @@
 import type {Config} from 'style-dictionary/types'
 import {PrimerStyleDictionary} from '../src/primerStyleDictionary.js'
-import {copyFromDir} from '../src/utilities/index.js'
 import {deprecatedJson, css, docJson, fallbacks, styleLint} from '../src/platforms/index.js'
 import type {
   ConfigGeneratorOptions,
@@ -11,6 +10,8 @@ import glob from 'fast-glob'
 import {themes} from './themes.config.js'
 import fs from 'fs'
 import {getFallbackTheme} from './utilities/getFallbackTheme.js'
+import {CSS_SPEC_HEADER} from './buildLlm.js'
+import {isDimension, isSource} from '../src/filters/index.js'
 
 /**
  * getStyleDictionaryConfig
@@ -55,11 +56,13 @@ const getStyleDictionaryConfig: StyleDictionaryConfigGenerator = (
 })
 
 export const buildDesignTokens = async (buildOptions: ConfigGeneratorOptions): Promise<void> => {
+  let debugCurrentFile: string | undefined = undefined
   /** -----------------------------------
    * Internal Colors
    * ----------------------------------- */
   try {
     for (const {filename, source, include, theme} of themes) {
+      debugCurrentFile = `internalCss/${filename}.css`
       // build functional scales
       const extendedSD = await PrimerStyleDictionary.extend({
         source: [...source, ...include], // build the special formats
@@ -74,8 +77,10 @@ export const buildDesignTokens = async (buildOptions: ConfigGeneratorOptions): P
       await extendedSD.buildAllPlatforms()
     }
   } catch (e) {
-    // eslint-disable-next-line no-console
-    console.error('🛑 Error trying to build internal css colors for code output:', e)
+    console.error(
+      '🛑 Error trying to build internal css colors for code output:',
+      `${e} when building ${debugCurrentFile}`,
+    )
   }
 
   /** -----------------------------------
@@ -83,6 +88,33 @@ export const buildDesignTokens = async (buildOptions: ConfigGeneratorOptions): P
    * ----------------------------------- */
   try {
     for (const {filename, source, include, theme} of themes) {
+      debugCurrentFile = `functional/themes/${filename}.css`
+
+      // Override docJson and styleLint filters to exclude dimension tokens from theme output
+      const themeDocJson = docJson(
+        `docs/functional/themes/${filename}.json`,
+        buildOptions.prefix,
+        buildOptions.buildPath,
+        {theme: [theme, getFallbackTheme(theme)]},
+      )
+      themeDocJson.files = themeDocJson.files.map(f => ({
+        ...f,
+        filter: (token: {$type: string; isSource: boolean}) =>
+          isSource(token as Parameters<typeof isSource>[0]) && token.$type !== 'dimension',
+      }))
+
+      const themeStyleLint = styleLint(
+        `styleLint/functional/themes/${filename}.json`,
+        buildOptions.prefix,
+        buildOptions.buildPath,
+        {theme: [theme, getFallbackTheme(theme)]},
+      )
+      themeStyleLint.files = themeStyleLint.files.map(f => ({
+        ...f,
+        filter: (token: {$type: string; isSource: boolean}) =>
+          isSource(token as Parameters<typeof isSource>[0]) && token.$type !== 'dimension',
+      }))
+
       // build functional scales
       const extendedSD = await PrimerStyleDictionary.extend(
         getStyleDictionaryConfig(
@@ -90,15 +122,17 @@ export const buildDesignTokens = async (buildOptions: ConfigGeneratorOptions): P
           source,
           include,
           {...buildOptions, themed: true, theme: [theme, getFallbackTheme(theme)]},
-          // disable fallbacks for themes
-          {fallbacks: undefined},
+          // disable fallbacks for themes, override docJson and styleLint with dimension filter
+          {fallbacks: undefined, docJson: themeDocJson, styleLint: themeStyleLint},
         ),
       )
       await extendedSD.buildAllPlatforms()
     }
   } catch (e) {
-    // eslint-disable-next-line no-console
-    console.error('🛑 Error trying to build Colors, shadows & borders for code output:', e)
+    console.error(
+      '🛑 Error trying to build Colors, shadows & borders for code output:',
+      `${e} when building ${debugCurrentFile}`,
+    )
   }
 
   /** -----------------------------------
@@ -108,17 +142,79 @@ export const buildDesignTokens = async (buildOptions: ConfigGeneratorOptions): P
     const sizeFiles = glob.sync('src/tokens/functional/size/*')
     //
     for (const file of sizeFiles) {
+      const basename = file.replace('src/tokens/functional/size/', '').replace('.json5', '')
+      debugCurrentFile = `functional/size/${basename}`
+
+      // Border build: also include focus dimension tokens from component/focus.json5
+      if (basename === 'border') {
+        // Filter that only allows dimension + custom-string source tokens (excludes color/border from focus.json5)
+        const dimensionOnlyFilter = (token: {$type: string; isSource: boolean}) =>
+          isSource(token as Parameters<typeof isSource>[0]) &&
+          (isDimension(token as Parameters<typeof isDimension>[0]) || token.$type === 'custom-string')
+
+        // Override all platform filters to only emit dimension tokens
+        const borderCss = css(`css/functional/size/${basename}.css`, buildOptions.prefix, buildOptions.buildPath)
+        borderCss.files = [{...borderCss.files[1], filter: dimensionOnlyFilter}]
+
+        const borderDocJson = docJson(
+          `docs/functional/size/${basename}.json`,
+          buildOptions.prefix,
+          buildOptions.buildPath,
+        )
+        borderDocJson.files = borderDocJson.files.map(f => ({...f, filter: dimensionOnlyFilter}))
+
+        const borderStyleLint = styleLint(
+          `styleLint/functional/size/${basename}.json`,
+          buildOptions.prefix,
+          buildOptions.buildPath,
+        )
+        borderStyleLint.files = borderStyleLint.files.map(f => ({...f, filter: dimensionOnlyFilter}))
+
+        const borderFallbacks = fallbacks(
+          `fallbacks/functional/size/${basename}.json`,
+          buildOptions.prefix,
+          buildOptions.buildPath,
+        )
+        borderFallbacks.files = borderFallbacks.files.map(f => ({...f, filter: dimensionOnlyFilter}))
+
+        const borderSD = await PrimerStyleDictionary.extend({
+          source: [file, 'src/tokens/component/focus.json5'],
+          include: [
+            'src/tokens/base/size/*.json5',
+            ...sizeFiles,
+            'src/tokens/functional/color/borderColor.json5',
+            'src/tokens/base/color/light/light.json5',
+          ],
+          log: {
+            warnings: 'disabled',
+            verbosity: 'silent',
+            errors: {
+              brokenReferences: 'throw',
+            },
+          },
+          platforms: {
+            css: borderCss,
+            docJson: borderDocJson,
+            styleLint: borderStyleLint,
+            fallbacks: borderFallbacks,
+          },
+        })
+        await borderSD.buildAllPlatforms()
+        continue
+      }
+
       const extendedSD = await PrimerStyleDictionary.extend(
         getStyleDictionaryConfig(
-          `functional/size/${file.replace('src/tokens/functional/size/', '').replace('.json5', '')}`,
+          `functional/size/${basename}`,
           [file],
-          ['src/tokens/base/size/size.json5', ...sizeFiles],
+          ['src/tokens/base/size/*.json5', ...sizeFiles],
           buildOptions,
         ),
       )
       await extendedSD.buildAllPlatforms()
     }
     // build base scales
+    debugCurrentFile = `base/size/size.css`
     const SdBaseSize = await PrimerStyleDictionary.extend(
       // using includes as source
       getStyleDictionaryConfig(`base/size/size`, ['src/tokens/base/size/size.json5'], [], {
@@ -127,14 +223,45 @@ export const buildDesignTokens = async (buildOptions: ConfigGeneratorOptions): P
       }),
     )
     await SdBaseSize.buildAllPlatforms()
+
+    debugCurrentFile = `base/size/z-index.css`
+    const SdBaseZIndex = await PrimerStyleDictionary.extend(
+      getStyleDictionaryConfig(`base/size/z-index`, ['src/tokens/base/size/z-index.json5'], [], {
+        buildPath: buildOptions.buildPath,
+        prefix: undefined,
+      }),
+    )
+    await SdBaseZIndex.buildAllPlatforms()
   } catch (e) {
-    // eslint-disable-next-line no-console
-    console.error('🛑 Error trying to build size tokens for code output:', e)
+    console.error('🛑 Error trying to build size tokens for code output:', `${e} when building ${debugCurrentFile}`)
+  }
+  /** -----------------------------------
+   * Spacing tokens
+   * ----------------------------------- */
+  try {
+    const spacingFiles = glob.sync('src/tokens/functional/spacing/*')
+    for (const file of spacingFiles) {
+      const basename = file.replace('src/tokens/functional/spacing/', '').replace('.json5', '')
+      debugCurrentFile = `functional/spacing/${basename}`
+
+      const extendedSD = await PrimerStyleDictionary.extend(
+        getStyleDictionaryConfig(
+          `functional/spacing/${basename}`,
+          [file],
+          ['src/tokens/base/size/*.json5'],
+          buildOptions,
+        ),
+      )
+      await extendedSD.buildAllPlatforms()
+    }
+  } catch (e) {
+    console.error('🛑 Error trying to build spacing tokens for code output:', `${e} when building ${debugCurrentFile}`)
   }
   /** -----------------------------------
    * Typography tokens
    * ----------------------------------- */
   try {
+    debugCurrentFile = `functional/typography/typography.css`
     const extendedSD = await PrimerStyleDictionary.extend(
       getStyleDictionaryConfig(
         `functional/typography/typography`,
@@ -143,28 +270,30 @@ export const buildDesignTokens = async (buildOptions: ConfigGeneratorOptions): P
         buildOptions,
         {
           css: css(`css/functional/typography/typography.css`, buildOptions.prefix, buildOptions.buildPath, {
-            options: {
-              outputReferences: true,
-            },
+            options: {outputReferences: true},
           }),
         },
       ),
     )
     await extendedSD.buildAllPlatforms()
 
+    debugCurrentFile = `base/typography/typography.css`
     const SdTypo = await PrimerStyleDictionary.extend(
       getStyleDictionaryConfig(`base/typography/typography`, [`src/tokens/base/typography/*.json5`], [], buildOptions),
     )
     await SdTypo.buildAllPlatforms()
   } catch (e) {
-    // eslint-disable-next-line no-console
-    console.error('🛑 Error trying to build typography tokens for code output:', e)
+    console.error(
+      '🛑 Error trying to build typography tokens for code output:',
+      `${e} when building ${debugCurrentFile}`,
+    )
   }
 
   /** -----------------------------------
    * Motion tokens
    * ----------------------------------- */
   try {
+    debugCurrentFile = `functional/motion/motion.css`
     const extendedSD = await PrimerStyleDictionary.extend(
       getStyleDictionaryConfig(
         `functional/motion/motion`,
@@ -177,22 +306,20 @@ export const buildDesignTokens = async (buildOptions: ConfigGeneratorOptions): P
         buildOptions,
         {
           css: css(`css/functional/motion/motion.css`, buildOptions.prefix, buildOptions.buildPath, {
-            options: {
-              outputReferences: true,
-            },
+            options: {outputReferences: true},
           }),
         },
       ),
     )
     await extendedSD.buildAllPlatforms()
 
+    debugCurrentFile = `base/motion/motion.css`
     const SdMotion = await PrimerStyleDictionary.extend(
       getStyleDictionaryConfig(`base/motion/motion`, [`src/tokens/base/motion/*.json5`], [], buildOptions),
     )
     await SdMotion.buildAllPlatforms()
   } catch (e) {
-    // eslint-disable-next-line no-console
-    console.error('🛑 Error trying to build motion tokens for code output:', e)
+    console.error('🛑 Error trying to build motion tokens for code output:', `${e} when building ${debugCurrentFile}`)
   }
   /** -----------------------------------
    * deprecated tokens
@@ -243,13 +370,31 @@ export const buildDesignTokens = async (buildOptions: ConfigGeneratorOptions): P
       await extendedSD.buildAllPlatforms()
     }
   } catch (e) {
-    // eslint-disable-next-line no-console
     console.error('🛑 Error trying to build deprecated tokens output:', e)
   }
+
   /** -----------------------------------
-   * Copy `removed` files
+   * Combine deprecated token files
    * ----------------------------------- */
-  copyFromDir(`src/tokens/removed`, `${buildOptions.buildPath}removed`)
+  try {
+    const combined: Record<string, unknown> = {}
+    for (const {filename} of deprecatedBuilds) {
+      const filePath = `${buildOptions.buildPath}deprecated/${filename}.json`
+      if (fs.existsSync(filePath)) {
+        const content = JSON.parse(fs.readFileSync(filePath, 'utf8')) as Record<string, unknown>
+        Object.assign(combined, content)
+      }
+    }
+    fs.writeFileSync(`${buildOptions.buildPath}deprecated.json`, JSON.stringify(combined, null, 2))
+  } catch (e) {
+    console.error('🛑 Error trying to combine deprecated tokens:', e)
+    throw e
+  }
+
+  /** -----------------------------------
+   * Copy `removed.json` to dist
+   * ----------------------------------- */
+  fs.copyFileSync('src/tokens/removed.json', `${buildOptions.buildPath}removed.json`)
 
   const excludePaths = [
     (path: string) => {
@@ -273,11 +418,22 @@ export const buildDesignTokens = async (buildOptions: ConfigGeneratorOptions): P
     }
 
     if (skip) continue
-
-    all.push(fs.readFileSync(cssFile, {encoding: 'utf8'}).trim())
+    all.push(`@import '${cssFile.replace(/dist\/css/g, '.')}';`)
   }
 
-  fs.writeFileSync('dist/css/primitives.css', `${all.join('\n')}\n`)
+  // Write primitives.css with spec header
+  fs.writeFileSync('dist/css/primitives.css', `${CSS_SPEC_HEADER}${all.join('\n')}\n`)
+
+  /** -----------------------------------
+   * Add spec header to theme CSS files
+   * ----------------------------------- */
+  for (const themeFile of glob.sync('dist/css/functional/themes/*.css')) {
+    const content = fs.readFileSync(themeFile, 'utf-8')
+    // Only add header if not already present
+    if (!content.startsWith('/**')) {
+      fs.writeFileSync(themeFile, `${CSS_SPEC_HEADER}${content}`)
+    }
+  }
 }
 
 /** -----------------------------------

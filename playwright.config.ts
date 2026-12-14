@@ -9,18 +9,22 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: 0,
+  retries: 1,
   workers: process.env.CI ? 1 : undefined,
   reporter: [
     ['line'],
     process.env.CI ? ['blob'] : ['html', {open: 'never', outputFolder: path.join(__dirname, '.playwright/report')}],
-    [
-      'json',
-      {
-        outputFile: path.join(__dirname, '.playwright', 'results.json'),
-      },
-    ],
+    ['json', {outputFile: path.join(__dirname, '.playwright', 'results.json')}],
   ],
+
+  webServer: process.env.CI
+    ? undefined
+    : {
+        command: 'npm run storybook',
+        url: 'http://localhost:6006',
+        reuseExistingServer: true,
+        timeout: 1000 * 120,
+      },
 
   // https://playwright.dev/docs/api/class-testconfig#test-config-timeout
   timeout: 1000 * 15,

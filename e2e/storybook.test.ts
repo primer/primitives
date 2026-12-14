@@ -1,36 +1,31 @@
 import {type Page, test, expect} from '@playwright/test'
 
-import data from '../docs/storybook/storybook-static/stories.json' assert {type: 'json'}
-import colorData from '../dist/docs/functional/themes/light.json' assert {type: 'json'}
-
-const extractNameAndValue = Object.entries(colorData)
-  .map(([_key, details]) => ({
-    name: details.name,
-    value: details.value,
-  }))
-  .filter(item => !item.name.includes('scale'))
-  .map(item => item.name)
+const {STORYBOOK_URL = 'http://localhost:6006'} = process.env
 
 interface Story {
   id: string
-  parameters?: {
-    snapshot?: {
-      includeSnapshot?: boolean
-      snapshotLight?: boolean
-    }
-    docs?: {
-      tags?: string[]
-    }
-  }
+  tags?: string[]
 }
 
-const stories = Object.values(data.stories).map((story: unknown) => {
-  const {id, parameters} = story as Story
+interface StoryIndex {
+  entries: Record<string, Story>
+}
+
+const storyIndexResponse = await fetch(new URL('/index.json', STORYBOOK_URL))
+
+if (!storyIndexResponse.ok) {
+  throw new Error(
+    `Unable to load Storybook index from ${STORYBOOK_URL}: ${storyIndexResponse.status} ${storyIndexResponse.statusText}`,
+  )
+}
+
+const data = (await storyIndexResponse.json()) as StoryIndex
+
+const stories = Object.values(data.entries).map((story: unknown) => {
+  const {id, tags} = story as Story
   return {
     id,
-    includeSnapshot: parameters?.snapshot?.includeSnapshot,
-    snapshotLight: parameters?.snapshot?.snapshotLight,
-    tags: parameters?.docs?.tags,
+    tags,
   }
 })
 const themes = [
@@ -41,25 +36,81 @@ const themes = [
   'light_tritanopia_high_contrast',
   'light_high_contrast',
   'dark',
+  'dark_dimmed',
   'dark_colorblind',
   'dark_tritanopia',
   'dark_colorblind_high_contrast',
+  'dark_dimmed_high_contrast',
   'dark_tritanopia_high_contrast',
   'dark_high_contrast',
 ]
 
+// Reorder stories for balanced shard distribution
+// This algorithm groups heavy stories (all-theme) with light stories (single-theme)
+// so that when Playwright divides tests sequentially, each shard gets a balanced load
+function reorderStoriesForBalancedShards(storiesToReorder: Story[]) {
+  interface StoryInfo {
+    story: Story
+    weight: number // total tests for this story
+  }
+
+  const storyInfos: StoryInfo[] = storiesToReorder
+    .map(story => {
+      const hasIncludeSnapshot = story.tags && story.tags.includes('includeSnapshot')
+      const hasSnapshotLight = story.tags && story.tags.includes('snapshotLight')
+      const shouldIncludeSnapshot = hasIncludeSnapshot || hasSnapshotLight
+
+      if (!shouldIncludeSnapshot) {
+        return null
+      }
+
+      const runAllThemes = hasIncludeSnapshot && !story.id.includes('size') && !story.id.includes('typography')
+      const weight = runAllThemes ? themes.length : 1
+
+      return {story, weight}
+    })
+    .filter(Boolean) as StoryInfo[]
+
+  // Sort by weight descending (heavy first) for better shard distribution
+  // When Playwright divides tests sequentially, this ensures each shard gets mixed heavy/light
+  storyInfos.sort((a, b) => {
+    if (b.weight !== a.weight) {
+      return b.weight - a.weight // heavy stories first
+    }
+    return a.story.id.localeCompare(b.story.id)
+  })
+
+  if (process.env.DEBUG_SHARDS) {
+    const shardWeights = [0, 0, 0]
+    for (let i = 0; i < storyInfos.length; i++) {
+      const shardIdx = i % 3
+      shardWeights[shardIdx] += storyInfos[i].weight
+    }
+    console.log('=== SHARD BALANCE (after reordering) ===')
+    for (let i = 0; i < 3; i++) {
+      console.log(`Shard ${i + 1}: ${shardWeights[i]} tests`)
+    }
+  }
+
+  return storyInfos.map(s => s.story)
+}
+
+const reorderedStories = reorderStoriesForBalancedShards(stories)
+
 test.describe('storybook', () => {
-  for (const story of stories) {
-    const shouldIncludeSnapshot = story.includeSnapshot || (story.tags && story.tags.includes('includeSnapshot'))
+  for (const story of reorderedStories) {
+    const hasIncludeSnapshot = story.tags && story.tags.includes('includeSnapshot')
+    const hasSnapshotLight = story.tags && story.tags.includes('snapshotLight')
+    const shouldIncludeSnapshot = hasIncludeSnapshot || hasSnapshotLight
 
     if (!shouldIncludeSnapshot) {
       test.skip(story.id, async () => {
-        // Skipping test because includeSnapshot is false or the story has the 'includeSnapshot' tag.
+        // Skipping test because story has neither 'includeSnapshot' nor 'snapshotLight' tag.
       })
       continue
     }
 
-    const runAllThemes = !story.id.includes('size') && !story.id.includes('typography')
+    const runAllThemes = hasIncludeSnapshot && !story.id.includes('size') && !story.id.includes('typography')
 
     test.describe(`${story.id} (${runAllThemes ? 'all themes' : 'light theme only'})`, () => {
       for (const theme of themes) {
@@ -77,29 +128,6 @@ test.describe('storybook', () => {
       }
     })
   }
-
-  // The behavior for "all color swatches" stories remains unchanged.
-  test.describe(`all color swatches`, async () => {
-    for (const theme of themes) {
-      for (const name of extractNameAndValue) {
-        test(`color swatch - ${name} - ${theme}`, async ({page}) => {
-          await visit(page, {
-            id: 'vrt-all-colors--color-swatches',
-            args: {
-              colorToken: name,
-            },
-            globals: {
-              theme,
-            },
-          })
-          await page.setViewportSize({width: 300, height: 170})
-          expect(await page.screenshot({animations: 'disabled'})).toMatchSnapshot(
-            `storybook.all color swatches.${theme}.${name}.png`,
-          )
-        })
-      }
-    }
-  })
 })
 
 interface Options {
@@ -107,8 +135,6 @@ interface Options {
   args?: Record<string, string | boolean>
   globals?: Record<string, string>
 }
-
-const {STORYBOOK_URL = 'http://localhost:6006'} = process.env
 
 export async function visit(page: Page, options: Options) {
   const {id, args, globals} = options

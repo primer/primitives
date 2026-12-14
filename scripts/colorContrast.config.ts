@@ -289,7 +289,14 @@ export const contrastRequirements: ContrastRequirements = {
   light_tritanopia_high_contrast: highContrast,
   // default dark mode
   dark: defaultContrast,
-  dark_dimmed: defaultContrast,
+  dark_dimmed: setContrastRatios('default', [
+    ['contrast.border', 'focus-outline-color', 'bgColor-default'],
+    ['contrast.border', 'focus-outline-color', 'bgColor-muted'],
+    ['contrast.border', 'focus-outline-color', 'bgColor-inset'],
+    ['contrast.border', 'focus-outlineColor', 'bgColor-default'],
+    ['contrast.border', 'focus-outlineColor', 'bgColor-muted'],
+    ['contrast.border', 'focus-outlineColor', 'bgColor-inset'],
+  ]),
   dark_dimmed_high_contrast: highContrast,
   dark_high_contrast: highContrast,
   dark_protanopia_deuteranopia: defaultContrast,
