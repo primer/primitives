@@ -272,6 +272,15 @@ const defaultContrast: ContrastRequirement[] = setContrastRatios('default', [
   ...displayColorRequirements,
 ])
 
+const lightContrast: ContrastRequirement[] = [
+  ...defaultContrast,
+  ...setContrastRatios('default', [
+    ['contrast.border', 'underlineNav-borderColor-active', 'bgColor-default'],
+    ['contrast.border', 'underlineNav-borderColor-active', 'bgColor-muted'],
+    ['contrast.border', 'underlineNav-borderColor-active', 'borderColor-muted'],
+  ]),
+]
+
 const highContrast: ContrastRequirement[] = setContrastRatios('highContrast', [
   ...baseRequirements,
   ...displayColorRequirements,
@@ -281,11 +290,11 @@ const highContrast: ContrastRequirement[] = setContrastRatios('highContrast', [
 export type ContrastRequirements = {[key in ThemeName]: ContrastRequirement[]}
 export const contrastRequirements: ContrastRequirements = {
   // default light mode
-  light: defaultContrast,
+  light: lightContrast,
   light_high_contrast: highContrast,
-  light_protanopia_deuteranopia: defaultContrast,
+  light_protanopia_deuteranopia: lightContrast,
   light_protanopia_deuteranopia_high_contrast: highContrast,
-  light_tritanopia: defaultContrast,
+  light_tritanopia: lightContrast,
   light_tritanopia_high_contrast: highContrast,
   // default dark mode
   dark: defaultContrast,
