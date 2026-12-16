@@ -295,6 +295,14 @@ export const ANSI = () => {
           aria-label="ANSI color table"
           style={{marginTop: 24, borderSpacing: '16px 0', color: 'var(--fgColor-default)', whiteSpace: 'nowrap'}}
         >
+          <thead>
+            <tr>
+              <th scope="col">Normal color</th>
+              <th scope="col">Normal escape code</th>
+              <th scope="col">Bright color</th>
+              <th scope="col">Bright escape code</th>
+            </tr>
+          </thead>
           <tbody>
             {['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white'].map((color, index) => (
               <tr key={color}>
