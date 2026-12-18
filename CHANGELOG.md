@@ -1,5 +1,13 @@
 # @primer/primitives
 
+## 11.10.2
+
+### Patch Changes
+
+- [#1435](https://github.com/primer/primitives/pull/1435) [`98abf5c`](https://github.com/primer/primitives/commit/98abf5c5801d7bc3c4f0b5fd8479dfc91eaa350f) Thanks [@tay1orjones](https://github.com/tay1orjones)! - Increase selected navigation underline contrast to at least 3:1 against the baseline in light, light colorblind, and light tritanopia themes.
+
+- [#1243](https://github.com/primer/primitives/pull/1243) [`1aac1ff`](https://github.com/primer/primitives/commit/1aac1ff0281f01629cdab35f41a412b079f6452c) Thanks [@lukasoppermann](https://github.com/lukasoppermann)! - Adding simplified exports
+
 ## 11.10.1
 
 ### Patch Changes
