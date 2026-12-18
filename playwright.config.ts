@@ -17,8 +17,17 @@ export default defineConfig({
     ['json', {outputFile: path.join(__dirname, '.playwright', 'results.json')}],
   ],
 
+  webServer: process.env.CI
+    ? undefined
+    : {
+        command: 'npm run storybook',
+        url: 'http://localhost:6006',
+        reuseExistingServer: true,
+        timeout: 1000 * 120,
+      },
+
   // https://playwright.dev/docs/api/class-testconfig#test-config-timeout
-  timeout: 1000 * 5,
+  timeout: 1000 * 15,
 
   // https://playwright.dev/docs/api/class-testconfig#test-config-output-dir
   outputDir: path.join(__dirname, '.playwright', 'results'),

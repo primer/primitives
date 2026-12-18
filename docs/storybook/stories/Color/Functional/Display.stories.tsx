@@ -1,15 +1,16 @@
 import React from 'react'
-// eslint-disable-next-line import/extensions
-import colorTokens from '../../../../../dist/docs/functional/themes/light.json'
 import {ColorTokenSwatch} from '../../StorybookComponents/ColorTokenSwatch/ColorTokenSwatch'
-import {Banner, DataTable, Table} from '@primer/react/experimental'
+import {DataTable, Table} from '@primer/react/experimental'
 import {InlineCode} from '../../StorybookComponents/InlineCode/InlineCode'
 import {getTokensByName} from '../../utilities/getTokensByName'
-import {Box} from '@primer/react'
+import {Banner} from '@primer/react'
 import {ColorScaleByName} from '../../StorybookComponents/ColorScale/ColorScaleByName'
+import {withColorTokens, type ColorTokens} from '../../utilities/withColorTokens'
+import {formatTokenValue} from '../../utilities/formatTokenValue'
 
 export default {
   title: 'Color/Alpha/Display',
+  decorators: [withColorTokens],
   parameters: {
     controls: {hideNoControlsWarning: true},
     options: {
@@ -18,7 +19,7 @@ export default {
   },
 }
 
-export const Foreground = () => {
+export const Foreground = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = getTokensByName(colorTokens, 'display')
     .map(token => {
       return {
@@ -58,7 +59,7 @@ export const Foreground = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
@@ -67,7 +68,7 @@ export const Foreground = () => {
   )
 }
 
-export const Background = () => {
+export const Background = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = getTokensByName(colorTokens, 'display')
     .map(token => {
       return {
@@ -106,7 +107,7 @@ export const Background = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
@@ -115,7 +116,7 @@ export const Background = () => {
   )
 }
 
-export const Border = () => {
+export const Border = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = getTokensByName(colorTokens, 'display')
     .map(token => {
       return {
@@ -154,7 +155,7 @@ export const Border = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
@@ -163,7 +164,7 @@ export const Border = () => {
   )
 }
 
-export const Scales = () => {
+export const Scales = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = [
     ...new Set(
       getTokensByName(colorTokens, 'display')
@@ -179,7 +180,7 @@ export const Scales = () => {
   ]
 
   return (
-    <Box>
+    <div>
       <h1 className="sr-only">Scales</h1>
       <Banner title="Display scales are designed for very limited use cases only." variant="warning">
         If you feel like they make sense in your case, please reach out to the Primer team.
@@ -193,6 +194,10 @@ export const Scales = () => {
           )
         })}
       </div>
-    </Box>
+    </div>
   )
+}
+
+Scales.parameters = {
+  docs: {source: {type: 'code'}},
 }

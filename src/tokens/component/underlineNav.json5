@@ -2,7 +2,7 @@
   underlineNav: {
     borderColor: {
       active: {
-        $value: '{base.color.coral.3}',
+        $value: '{base.color.coral.5}',
         $type: 'color',
         $extensions: {
           'org.primer.figma': {
@@ -11,6 +11,9 @@
             scopes: ['borderColor'],
           },
           'org.primer.overrides': {
+            'light-high-contrast': '{base.color.coral.3}',
+            'light-protanopia-deuteranopia-high-contrast': '{base.color.coral.3}',
+            'light-tritanopia-high-contrast': '{base.color.coral.3}',
             dark: {
               $value: '{base.color.coral.3}',
             },

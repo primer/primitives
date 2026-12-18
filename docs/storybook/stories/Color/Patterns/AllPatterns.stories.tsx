@@ -1,14 +1,22 @@
 import React from 'react'
-// eslint-disable-next-line import/extensions
-import colorTokens from '../../../../../dist/docs/functional/themes/light.json'
 import {ColorTokenSwatch} from '../../StorybookComponents/ColorTokenSwatch/ColorTokenSwatch'
-import {DataTable, Table} from '@primer/react/experimental'
+import {DataTable, Table, IssueLabel} from '@primer/react/experimental'
 import {InlineCode} from '../../StorybookComponents/InlineCode/InlineCode'
 import {getTokensByName} from '../../utilities/getTokensByName'
-import {Box, Token} from '@primer/react'
+import {withColorTokens, type ColorTokens} from '../../utilities/withColorTokens'
+import {formatTokenValue} from '../../utilities/formatTokenValue'
+import {Heading, Stack} from '@primer/react'
 
 export default {
   title: 'Color/Patterns',
+  decorators: [
+    withColorTokens,
+    (Story: React.ComponentType) => (
+      <Stack direction="vertical" style={{padding: '24px'}}>
+        <Story />
+      </Stack>
+    ),
+  ],
   parameters: {
     controls: {hideNoControlsWarning: true},
     options: {
@@ -17,7 +25,7 @@ export default {
   },
 }
 
-export const Avatar = () => {
+export const Avatar = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = getTokensByName(colorTokens, 'avatar').map(token => {
     return {
       id: token.name,
@@ -61,7 +69,7 @@ export const Avatar = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
@@ -70,7 +78,7 @@ export const Avatar = () => {
   )
 }
 
-export const Control = () => {
+export const Control = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const control = getTokensByName(colorTokens, 'control').map(token => {
     return {
       id: token.name,
@@ -133,7 +141,7 @@ export const Control = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
@@ -142,7 +150,7 @@ export const Control = () => {
   )
 }
 
-export const Counter = () => {
+export const Counter = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = getTokensByName(colorTokens, 'counter').map(token => {
     return {
       id: token.name,
@@ -186,7 +194,7 @@ export const Counter = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
@@ -195,7 +203,7 @@ export const Counter = () => {
   )
 }
 
-export const Button = () => {
+export const Button = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const button = getTokensByName(colorTokens, 'button').map(token => {
     return {
       id: token.name,
@@ -210,7 +218,14 @@ export const Button = () => {
     }
   })
 
-  const data = button.concat(buttonCounter).map((item, index) => ({
+  const buttonKeybindingHint = getTokensByName(colorTokens, 'buttonKeybindingHint').map(token => {
+    return {
+      id: token.name,
+      ...token,
+    }
+  })
+
+  const data = button.concat(buttonCounter, buttonKeybindingHint).map((item, index) => ({
     ...item,
     index,
   }))
@@ -251,7 +266,7 @@ export const Button = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
@@ -260,7 +275,7 @@ export const Button = () => {
   )
 }
 
-export const Focus = () => {
+export const Focus = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = getTokensByName(colorTokens, 'focus-outlineColor').map(token => {
     return {
       id: token.name,
@@ -297,7 +312,7 @@ export const Focus = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
@@ -306,7 +321,7 @@ export const Focus = () => {
   )
 }
 
-export const Header = () => {
+export const Header = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = getTokensByName(colorTokens, 'header').map(token => {
     return {
       id: token.name,
@@ -350,7 +365,7 @@ export const Header = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
@@ -359,7 +374,7 @@ export const Header = () => {
   )
 }
 
-export const Menu = () => {
+export const Menu = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = getTokensByName(colorTokens, 'menu').map(token => {
     return {
       id: token.name,
@@ -403,7 +418,7 @@ export const Menu = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
@@ -412,7 +427,7 @@ export const Menu = () => {
   )
 }
 
-export const Overlay = () => {
+export const Overlay = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = getTokensByName(colorTokens, 'overlay').map(token => {
     return {
       id: token.name,
@@ -456,7 +471,7 @@ export const Overlay = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
@@ -465,7 +480,7 @@ export const Overlay = () => {
   )
 }
 
-export const SelectMenu = () => {
+export const SelectMenu = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = getTokensByName(colorTokens, 'selectMenu').map(token => {
     return {
       id: token.name,
@@ -509,7 +524,7 @@ export const SelectMenu = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
@@ -518,7 +533,7 @@ export const SelectMenu = () => {
   )
 }
 
-export const SideNav = () => {
+export const SideNav = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = getTokensByName(colorTokens, 'sideNav').map(token => {
     return {
       id: token.name,
@@ -562,7 +577,7 @@ export const SideNav = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
@@ -571,7 +586,7 @@ export const SideNav = () => {
   )
 }
 
-export const TimelineBadge = () => {
+export const TimelineBadge = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = getTokensByName(colorTokens, 'timelineBadge').map(token => {
     return {
       id: token.name,
@@ -615,7 +630,7 @@ export const TimelineBadge = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
@@ -624,7 +639,7 @@ export const TimelineBadge = () => {
   )
 }
 
-export const UnderlineNav = () => {
+export const UnderlineNav = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = getTokensByName(colorTokens, 'underlineNav').map(token => {
     return {
       id: token.name,
@@ -668,7 +683,7 @@ export const UnderlineNav = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
@@ -677,7 +692,7 @@ export const UnderlineNav = () => {
   )
 }
 
-export const Selection = () => {
+export const Selection = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = getTokensByName(colorTokens, 'selection').map(token => {
     return {
       id: token.name,
@@ -718,7 +733,7 @@ export const Selection = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
@@ -727,7 +742,7 @@ export const Selection = () => {
   )
 }
 
-export const Tooltip = () => {
+export const Tooltip = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = getTokensByName(colorTokens, 'tooltip').map(token => {
     return {
       id: token.name,
@@ -771,7 +786,7 @@ export const Tooltip = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
@@ -780,7 +795,7 @@ export const Tooltip = () => {
   )
 }
 
-export const Treeview = () => {
+export const Treeview = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = getTokensByName(colorTokens, 'treeViewItem').map(token => {
     return {
       id: token.name,
@@ -824,7 +839,7 @@ export const Treeview = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
@@ -833,7 +848,7 @@ export const Treeview = () => {
   )
 }
 
-export const ContributionGraph = () => {
+export const ContributionGraph = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = getTokensByName(colorTokens, 'contribution').map(token => {
     return {
       id: token.name,
@@ -877,7 +892,7 @@ export const ContributionGraph = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
@@ -886,7 +901,56 @@ export const ContributionGraph = () => {
   )
 }
 
-export const Label = () => {
+const labelStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  padding: '2px 8px',
+  borderRadius: '2em',
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: '18px',
+  whiteSpace: 'nowrap',
+  cursor: 'pointer',
+  textDecoration: 'none',
+  userSelect: 'none',
+}
+
+type InteractionState = 'rest' | 'hover' | 'active'
+
+function LabelChip({color, withBorder}: {color: string; withBorder?: boolean}) {
+  const [state, setState] = React.useState<InteractionState>('rest')
+
+  const bg =
+    state === 'active'
+      ? `var(--label-${color}-bgColor-active)`
+      : state === 'hover'
+        ? `var(--label-${color}-bgColor-hover)`
+        : `var(--label-${color}-bgColor-rest)`
+
+  const fg =
+    state === 'active'
+      ? `var(--label-${color}-fgColor-active)`
+      : state === 'hover'
+        ? `var(--label-${color}-fgColor-hover)`
+        : `var(--label-${color}-fgColor-rest)`
+
+  // Border only shown on the resting state of the bordered variant
+  const boxShadow = withBorder && state === 'rest' ? `inset 0 0 0 1px var(--label-${color}-borderColor)` : undefined
+
+  return (
+    <span
+      style={{...labelStyle, backgroundColor: bg, color: fg, boxShadow}}
+      onMouseEnter={() => setState('hover')}
+      onMouseLeave={() => setState('rest')}
+      onMouseDown={() => setState('active')}
+      onMouseUp={() => setState('hover')}
+    >
+      {color}
+    </span>
+  )
+}
+
+export const Label = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = getTokensByName(colorTokens, 'label').map(token => {
     return {
       id: token.name,
@@ -898,28 +962,29 @@ export const Label = () => {
   return (
     <>
       <h1 id="label">Labels</h1>
-      <Box paddingBottom={5} sx={{gap: 2, display: 'flex'}}>
-        {colors.map(color => (
-          <Token
-            text={color}
-            sx={{
-              backgroundColor: `var(--label-${color}-bgColor-rest)`,
-              color: `var(--label-${color}-fgColor-rest)`,
-              borderColor: 'transparent',
-              '&:hover': {
-                backgroundColor: `var(--label-${color}-bgColor-hover)`,
-                color: `var(--label-${color}-fgColor-hover)`,
-                cursor: 'pointer',
-              },
-              '&:active': {
-                backgroundColor: `var(--label-${color}-bgColor-active)`,
-                color: `var(--label-${color}-fgColor-active)`,
-                cursor: 'pointer',
-              },
-            }}
-          />
-        ))}
-      </Box>
+      <Stack direction="vertical" gap="spacious" style={{paddingTop: '24px', paddingBottom: '24px'}}>
+        <div>
+          <Heading as="h2" variant="small" style={{paddingBottom: '16px'}}>
+            Default (hover &amp; click me)
+          </Heading>
+          <Stack direction="horizontal" gap="condensed" wrap="wrap">
+            {colors.map(color => (
+              <LabelChip key={color} color={color} />
+            ))}
+          </Stack>
+        </div>
+
+        <div>
+          <Heading as="h2" variant="small">
+            With border (hover &amp; click me)
+          </Heading>
+          <Stack direction="horizontal" gap="condensed" wrap="wrap">
+            {colors.map(color => (
+              <LabelChip key={color} color={color} withBorder />
+            ))}
+          </Stack>
+        </div>
+      </Stack>
       <Table.Container>
         <DataTable
           aria-labelledby="label"
@@ -952,7 +1017,7 @@ export const Label = () => {
               field: 'value',
               rowHeader: true,
               renderCell: row => {
-                return <p>{row.value}</p>
+                return <p>{formatTokenValue(row.value)}</p>
               },
             },
           ]}
@@ -962,7 +1027,7 @@ export const Label = () => {
   )
 }
 
-export const Syntax = () => {
+export const Syntax = ({colorTokens}: {colorTokens: ColorTokens}) => {
   const data = getTokensByName(colorTokens, 'color').map(token => {
     return {
       id: token.name,
@@ -1000,7 +1065,7 @@ export const Syntax = () => {
             field: 'value',
             rowHeader: true,
             renderCell: row => {
-              return <p>{row.value}</p>
+              return <p>{formatTokenValue(row.value)}</p>
             },
           },
         ]}
