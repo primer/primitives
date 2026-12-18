@@ -1,0 +1,85 @@
+name: Test release candidate exports
+
+# Tests the release candidate that the "Release" workflow publishes to the `next` tag from the changeset-release/main branch.
+# workflow_run only triggers from the copy of this file on the default branch.
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [changeset-release/main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to test, e.g. 11.10.1-rc.abc1234. Defaults to the version on the `next` tag.'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  test-release-candidate:
+    if: ${{ github.repository == 'primer/primitives' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') }}
+    name: Test release candidate exports
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: 'npm'
+
+      - name: Download published versions
+        if: ${{ github.event_name == 'workflow_run' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: versions
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Get release candidate version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ -f versions.json ]; then
+            version=$(jq -r '.packages[] | select(.name == "@primer/primitives") | .version' versions.json)
+          elif [ -n "$INPUT_VERSION" ]; then
+            version="$INPUT_VERSION"
+          else
+            version=$(npm view @primer/primitives@next version)
+          fi
+          if [ -z "$version" ]; then
+            echo "::error::Could not find the release candidate version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for the version on the npm registry
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if npm view "@primer/primitives@$VERSION" version > /dev/null 2>&1; then
+              exit 0
+            fi
+            echo "@primer/primitives@$VERSION is not available yet (attempt $attempt)"
+            sleep 30
+          done
+          echo "::error::@primer/primitives@$VERSION is not on the npm registry"
+          exit 1
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      - name: Test package exports
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: npm run test:exports -- --package "@primer/primitives@$VERSION"
