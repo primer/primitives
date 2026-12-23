@@ -67,6 +67,12 @@ If the usual reference fails contrast in one theme, keep the exception on the ca
 
 Add required color pairs to [`scripts/colorContrast.config.ts`](../../scripts/colorContrast.config.ts), not to a separate integration test. Make sure `allThemeNames` in [`scripts/colorContrast.ts`](../../scripts/colorContrast.ts) includes the theme. Regular `dark_dimmed` checks both focus outline names against the default, muted, and inset backgrounds. Passing those six checks establishes 3:1 for the focus outline, not for the whole theme. See [Running contrast checks](build-system.md#running-contrast-checks).
 
+### ANSI neutral colors
+
+ANSI neutral names describe relative lightness, not literal black and white. Keep `ansi.black` darker than `ansi.blackBright`, then `ansi.white`, then `ansi.whiteBright` in every theme. Shift the range toward lighter grays on dark backgrounds and darker grays on light backgrounds.
+
+The contrast checker requires all four neutral text colors and secondary `ansi.gray` to meet 4.5:1 against `bgColor.default`, or 7:1 in high-contrast themes. This does not guarantee contrast on arbitrary ANSI backgrounds. Keep theme exceptions on canonical `ansi` tokens; deprecated `color.ansi` names remain aliases. The dimmed base white is not the lightest neutral, so do not assume the highest neutral scale index is always brightest.
+
 ## LLM Metadata
 
 Add `org.primer.llm` to include tokens in `DESIGN_TOKENS_SPEC.md`:
